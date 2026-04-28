@@ -5,6 +5,8 @@ node_modules/
 !.env.example
 data/articles/*
 !data/articles/.gitkeep
+data/versions/*
+!data/versions/.gitkeep
 data/reviews/
 dist/
 coverage/
