@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Private Writing Space</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="global-bar">
+        <div class="brand-lockup">
+          <p class="eyebrow">Private Writing Space</p>
+          <h1>私人写作空间</h1>
+        </div>
+
+        <nav class="global-nav soft-surface" aria-label="空间切换">
+          <button id="homeSpaceButton" class="nav-button is-active" type="button">入口</button>
+          <button id="writingSpaceButton" class="nav-button" type="button">写作</button>
+          <button id="readingSpaceButton" class="nav-button" type="button">阅读</button>
+          <button id="editingSpaceButton" class="nav-button" type="button">后期编辑</button>
+        </nav>
+
+        <div class="global-actions">
+          <button id="globalSearchButton" class="ghost-button search-launch" type="button">搜索文稿</button>
+          <div id="saveStatus" class="status-pill">准备就绪</div>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section id="homeSpace" class="space-panel is-active">
+          <div class="home-layout">
+            <section class="home-hero">
+              <p class="eyebrow">Entry</p>
+              <h2 class="page-title">进入作品，而不是进入系统。</h2>
+              <p class="page-copy">
+                这里是私人写作空间的入口页。先决定你要进入写作、阅读还是后期编辑，再进入那一层状态，不让功能把注意力先带走。
+              </p>
+            </section>
+
+            <section class="space-entry-field">
+              <button id="homeWritingEntry" class="space-entry glass-surface" type="button">
+                <span class="space-entry-kicker">Writing</span>
+                <strong>写作</strong>
+                <span>进入表达状态，只保留正文、少量状态和近手动作。</span>
+              </button>
+              <button id="homeReadingEntry" class="space-entry glass-surface" type="button">
+                <span class="space-entry-kicker">Reading</span>
+                <strong>阅读</strong>
+                <span>像读成稿一样读文章，让控制层退后，只留下排版和文本。</span>
+              </button>
+              <button id="homeEditingEntry" class="space-entry glass-surface" type="button">
+                <span class="space-entry-kicker">Post-Editing</span>
+                <strong>后期编辑</strong>
+                <span>围绕原文处理审核、建议、适配和版本，不把源对象换掉。</span>
+              </button>
+            </section>
+
+            <section class="entry-library glass-surface">
+              <div class="entry-library-head">
+                <div>
+                  <p class="eyebrow">Works</p>
+                  <h3 class="section-title">最近文稿</h3>
+                  <p class="section-copy">标题优先，辅助信息轻量存在。当前最近编辑项会保留柔和焦点。</p>
+                </div>
+                <div class="library-actions">
+                  <button id="homeSearchButton" class="ghost-button" type="button">搜索</button>
+                  <button id="newArticleButton" class="ghost-button" type="button">新建草稿</button>
+                </div>
+              </div>
+
+              <div class="filter-strip soft-surface" aria-label="文稿筛选">
+                <button class="filter-pill is-active" type="button" data-status="">全部</button>
+                <button class="filter-pill" type="button" data-status="draft">draft</button>
+                <button class="filter-pill" type="button" data-status="in-review">in-review</button>
+                <button class="filter-pill" type="button" data-status="ready">ready</button>
+              </div>
+
+              <div class="library-meta">
+                <span id="articleCount">0 篇文稿</span>
+                <span id="activeArticleHint">当前未进入任何作品</span>
+              </div>
+
+              <div id="articleList" class="article-entry-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="writingSpace" class="space-panel">
+          <div class="space-shell writing-shell">
+            <header class="space-head writing-head">
+              <div class="writing-head-copy">
+                <h2 class="space-title">写作</h2>
+              </div>
+              <div class="space-meta-line writing-meta-line">
+                <span class="meta-pill" id="articleStatusBadge">草稿</span>
+                <span class="meta-pill subtle" id="articleOriginBadge">手写</span>
+                <span class="meta-pill subtle" id="updatedAtLabel">未保存</span>
+                <div class="writing-ambient-switch" aria-label="写作台背景">
+                  <button class="ambient-chip is-active" type="button" data-ambient-mode="auto">自动</button>
+                  <button class="ambient-chip" type="button" data-ambient-mode="dawn">晨曦</button>
+                  <button class="ambient-chip" type="button" data-ambient-mode="dusk">黄昏</button>
+                  <button class="ambient-chip" type="button" data-ambient-mode="night">夜晚</button>
+                </div>
+              </div>
+            </header>
+
+            <div id="writingScene" class="writing-scene">
+              <aside id="writingPoolLayer" class="writing-pool-layer">
+                <div class="writing-pool-surface glass-surface">
+                  <div class="writing-pool-head">
+                    <span class="writing-pool-title tiny-meta">文稿</span>
+                    <span id="writingPoolCount" class="tiny-meta">0</span>
+                  </div>
+                  <div id="writingPoolList" class="writing-pool-list"></div>
+                </div>
+              </aside>
+
+              <div class="editor-column">
+                <div class="editor-stage">
+                  <article id="editorSheet" class="editor-sheet glass-surface">
+                    <div class="editor-card-meta">
+                      <span class="meta-pill subtle current-preset-pill"><span id="activePresetLabel">我的默认</span></span>
+                      <span id="focusMood" class="meta-pill subtle">安静写作</span>
+                    </div>
+                    <div class="editor-sheet-topline">
+                      <label class="field-label" for="articleTitle">标题</label>
+                    </div>
+                    <textarea
+                      id="articleTitle"
+                      class="title-input title-area"
+                      rows="2"
+                      placeholder="输入标题"
+                    ></textarea>
+
+                    <label class="field-label" for="articleContent">正文</label>
+                    <div
+                      id="articleContent"
+                      class="content-input"
+                      contenteditable="true"
+                      role="textbox"
+                      aria-multiline="true"
+                      data-placeholder="在这里继续写。真正的编辑能力会贴着文本出现，而不是挂在页面上方。"
+                    ></div>
+                  </article>
+                </div>
+
+                <div id="contextToolbar" class="context-toolbar" aria-hidden="true">
+                  <div class="toolbar-group">
+                    <button class="toolbar-button icon-button toolbar-panel-trigger" type="button" data-toolbar-panel="text" aria-label="字体样式与标题层级" title="字体样式与标题层级">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M5 5.5h10" />
+                        <path d="M10 5.5v9" />
+                        <path d="M7 14.5h6" />
+                      </svg>
+                    </button>
+                    <button id="toolbarBoldButton" class="toolbar-button icon-button" type="button" aria-label="粗体" title="粗体">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M7 4.5h4.2a2.3 2.3 0 0 1 0 4.6H7z" />
+                        <path d="M7 9.1h4.8a2.7 2.7 0 0 1 0 5.4H7z" />
+                      </svg>
+                    </button>
+                    <button id="toolbarItalicButton" class="toolbar-button icon-button" type="button" aria-label="斜体" title="斜体">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M11 4.5h4" />
+                        <path d="M5 15.5h4" />
+                        <path d="M12 4.5 8 15.5" />
+                      </svg>
+                    </button>
+                    <button id="toolbarUnderlineButton" class="toolbar-button icon-button" type="button" aria-label="下划线" title="下划线">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M6 4.5v4.2a4 4 0 0 0 8 0V4.5" />
+                        <path d="M5 15.5h10" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="toolbar-divider" aria-hidden="true"></div>
+                  <div class="toolbar-group">
+                    <button id="toolbarListButton" class="toolbar-button icon-button" type="button" aria-label="无序列表" title="无序列表">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <circle cx="5.5" cy="6" r="1" />
+                        <circle cx="5.5" cy="10" r="1" />
+                        <circle cx="5.5" cy="14" r="1" />
+                        <path d="M8 6h7" />
+                        <path d="M8 10h7" />
+                        <path d="M8 14h7" />
+                      </svg>
+                    </button>
+                    <button id="toolbarQuoteButton" class="toolbar-button icon-button" type="button" aria-label="引用" title="引用">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M6.5 7.5h3v5h-4v-3a2 2 0 0 1 1-2z" />
+                        <path d="M12.5 7.5h3v5h-4v-3a2 2 0 0 1 1-2z" />
+                      </svg>
+                    </button>
+                    <button class="toolbar-button icon-button toolbar-panel-trigger" type="button" data-toolbar-panel="link" aria-label="链接" title="链接">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M8 12l4-4" />
+                        <path d="M7 6.5H5.8a3.3 3.3 0 0 0 0 6.5H7" />
+                        <path d="M13 6.5h1.2a3.3 3.3 0 0 1 0 6.5H13" />
+                      </svg>
+                    </button>
+                    <button class="toolbar-button icon-button toolbar-panel-trigger" type="button" data-toolbar-panel="more" aria-label="更多格式" title="更多格式">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <circle cx="6" cy="10" r="1" />
+                        <circle cx="10" cy="10" r="1" />
+                        <circle cx="14" cy="10" r="1" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="toolbar-divider" aria-hidden="true"></div>
+                  <div class="toolbar-group">
+                    <button id="toolbarAiButton" class="toolbar-button icon-button toolbar-ai-button toolbar-panel-trigger" type="button" data-toolbar-panel="ai" aria-label="AI 写作动作" title="AI 写作动作">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M10 3.5 11.4 7 15 8.5 11.4 10 10 13.5 8.6 10 5 8.5 8.6 7z" />
+                        <path d="M14.2 12.8 15 14.5l1.8.8-1.8.7-.8 1.8-.7-1.8-1.8-.7 1.8-.8z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="contextMenu" class="context-menu" aria-hidden="true">
+                  <section class="context-panel" data-panel="text">
+                    <p class="context-panel-label">标题层级</p>
+                    <div class="context-chip-grid">
+                      <button class="ghost-button context-chip" type="button" data-format-block="p">正文</button>
+                      <button class="ghost-button context-chip" type="button" data-format-block="h1">H1</button>
+                      <button class="ghost-button context-chip" type="button" data-format-block="h2">H2</button>
+                      <button class="ghost-button context-chip" type="button" data-format-block="h3">H3</button>
+                    </div>
+                  </section>
+
+                  <section class="context-panel" data-panel="more">
+                    <p class="context-panel-label">更多格式</p>
+                    <div class="context-chip-grid">
+                      <button id="toolbarStrikeButton" class="ghost-button context-chip" type="button">删除线</button>
+                      <button id="toolbarHighlightButton" class="ghost-button context-chip" type="button">高亮</button>
+                      <button id="toolbarOrderedListButton" class="ghost-button context-chip" type="button">有序列表</button>
+                      <button id="toolbarClearButton" class="ghost-button context-chip" type="button">清除格式</button>
+                      <button class="ghost-button context-chip toolbar-panel-trigger" type="button" data-toolbar-panel="color">颜色</button>
+                      <button class="ghost-button context-chip toolbar-panel-trigger" type="button" data-toolbar-panel="align">对齐</button>
+                    </div>
+                  </section>
+
+                  <section class="context-panel" data-panel="color">
+                    <p class="context-panel-label">文字颜色</p>
+                    <div class="color-swatch-row">
+                      <button class="color-swatch" type="button" data-text-color="#171717" style="--swatch:#171717" aria-label="深色"></button>
+                      <button class="color-swatch" type="button" data-text-color="#6E5C4D" style="--swatch:#6E5C4D" aria-label="棕灰"></button>
+                      <button class="color-swatch" type="button" data-text-color="#7E8799" style="--swatch:#7E8799" aria-label="灰蓝"></button>
+                      <button class="color-swatch" type="button" data-text-color="#6D6C67" style="--swatch:#6D6C67" aria-label="中灰"></button>
+                    </div>
+                    <p class="context-panel-label">高亮颜色</p>
+                    <div class="color-swatch-row">
+                      <button class="color-swatch soft" type="button" data-highlight-color="#F7E8A6" style="--swatch:#F7E8A6" aria-label="暖黄"></button>
+                      <button class="color-swatch soft" type="button" data-highlight-color="#E5EAD7" style="--swatch:#E5EAD7" aria-label="雾绿"></button>
+                      <button class="color-swatch soft" type="button" data-highlight-color="#E6ECF6" style="--swatch:#E6ECF6" aria-label="雾蓝"></button>
+                      <button class="color-swatch soft" type="button" data-highlight-color="transparent" style="--swatch:transparent" aria-label="取消高亮"></button>
+                    </div>
+                  </section>
+
+                  <section class="context-panel" data-panel="align">
+                    <p class="context-panel-label">对齐方式</p>
+                    <div class="context-chip-grid">
+                      <button class="ghost-button context-chip" type="button" data-text-align="left">左对齐</button>
+                      <button class="ghost-button context-chip" type="button" data-text-align="center">居中</button>
+                      <button class="ghost-button context-chip" type="button" data-text-align="right">右对齐</button>
+                      <button class="ghost-button context-chip" type="button" data-text-align="justify">两端</button>
+                    </div>
+                  </section>
+
+                  <section class="context-panel" data-panel="link">
+                    <p class="context-panel-label">添加链接</p>
+                    <div class="context-link-form">
+                      <input id="contextLinkInput" class="soft-input context-link-input" type="url" placeholder="https://example.com" />
+                      <button id="applyLinkButton" class="ghost-button context-chip" type="button">应用</button>
+                    </div>
+                  </section>
+
+                  <section class="context-panel" data-panel="ai">
+                    <p class="context-panel-label">AI 文本动作</p>
+                    <div class="context-action-list">
+                      <button class="ghost-button context-ai-action" type="button" data-ai-action="rewrite">AI 改写</button>
+                      <button class="ghost-button context-ai-action" type="button" data-ai-action="refine">AI 精修</button>
+                      <button class="ghost-button context-ai-action" type="button" data-ai-action="expand">AI 扩写</button>
+                      <button class="ghost-button context-ai-action" type="button" data-ai-action="summarize">AI 总结</button>
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <div class="ai-seed-zone">
+                <button
+                  id="aiSeedButton"
+                  class="icon-button ai-seed-button"
+                  type="button"
+                  aria-label="打开 AI 工作空间"
+                  data-hover-label="AI"
+                >
+                  <span class="ai-seed-plus" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <aside id="writingAssist" class="assist-column">
+                <div class="assist-shell glass-surface">
+                  <div class="assist-head">
+                    <div>
+                      <h3 id="assistOriginTitle" class="assist-title">未命名草稿</h3>
+                    </div>
+                    <button id="closeAssistButton" class="ghost-button icon-button assist-close" type="button" aria-label="返回写作" data-hover-label="返回">
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m12.5 5.5-5 4.5 5 4.5" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="assist-workspace">
+                    <nav class="assist-menu">
+                      <button class="assist-menu-button writing-panel-trigger" type="button" data-panel="compose">
+                        <span class="assist-menu-icon">
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M6 14.5h8" />
+                            <path d="M7.5 12.5 13.5 6.5" />
+                            <path d="M11.8 5.7 14.3 8.2" />
+                            <path d="M5.3 6.2 6 4.5l.7 1.7 1.7.7-1.7.7L6 9.3l-.7-1.7-1.7-.7z" />
+                          </svg>
+                        </span>
+                        <span class="assist-menu-copy">
+                          <strong>起稿</strong>
+                          <span>承接灵感与方向</span>
+                        </span>
+                      </button>
+                      <button class="assist-menu-button writing-panel-trigger" type="button" data-panel="style">
+                        <span class="assist-menu-icon">
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M5 14.5c2.2-1.2 3.5-3.2 4.2-6" />
+                            <path d="M9.2 8.5 12 5.8a2 2 0 0 1 2.8 2.8l-2.7 2.7" />
+                            <path d="M5.4 14.3c1.8.5 3.8-.1 5.1-1.4" />
+                            <path d="M4.5 16h11" />
+                          </svg>
+                        </span>
+                        <span class="assist-menu-copy">
+                          <strong>风格</strong>
+                          <span>动作、预设与校准</span>
+                        </span>
+                      </button>
+                      <button class="assist-menu-button writing-panel-trigger" type="button" data-panel="document">
+                        <span class="assist-menu-icon">
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <rect x="5" y="4.5" width="10" height="11" rx="2" />
+                            <path d="M7.5 7.5h5" />
+                            <path d="M7.5 10h3.5" />
+                            <path d="M7.5 12.5h5" />
+                          </svg>
+                        </span>
+                        <span class="assist-menu-copy">
+                          <strong>语义</strong>
+                          <span>摘要、状态与结构</span>
+                        </span>
+                      </button>
+                      <button class="assist-menu-button writing-panel-trigger" type="button" data-panel="transform">
+                        <span class="assist-menu-icon">
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M5 6h6" />
+                            <path d="M5 10h4.5" />
+                            <path d="M5 14h6" />
+                            <path d="m12.3 12.8 3.2-3.2 1.2 1.2-3.2 3.2-1.6.4z" />
+                            <path d="m14.8 8.8 1.2 1.2" />
+                          </svg>
+                        </span>
+                        <span class="assist-menu-copy">
+                          <strong>改写</strong>
+                          <span>校准、精修与审核</span>
+                        </span>
+                      </button>
+                      <button class="assist-menu-button writing-panel-trigger" type="button" data-panel="versions">
+                        <span class="assist-menu-icon">
+                          <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M6.5 5.5h7a1.5 1.5 0 0 1 1.5 1.5v8" />
+                            <path d="M5 4.5v8.2c0 1 .8 1.8 1.8 1.8H15" />
+                            <path d="M8 8h4" />
+                            <path d="M8 10.5h3" />
+                          </svg>
+                        </span>
+                        <span class="assist-menu-copy">
+                          <strong>版本</strong>
+                          <span>快照、对照与恢复</span>
+                        </span>
+                      </button>
+                    </nav>
+
+                    <div class="assist-detail">
+                      <section id="assistEntryPanel" class="assist-action-center glass-surface">
+                        <p class="field-label">功能中心</p>
+                        <div class="assist-action-grid">
+                          <button class="assist-center-action" type="button" data-center-action="compose">
+                            <strong>起稿</strong>
+                            <span>从当前文本继续生成</span>
+                          </button>
+                          <button class="assist-center-action" type="button" data-center-action="style">
+                            <strong>风格</strong>
+                            <span>套用已置入的写作规则</span>
+                          </button>
+                          <button class="assist-center-action" type="button" data-center-action="document">
+                            <strong>结构</strong>
+                            <span>同步摘要与文章状态</span>
+                          </button>
+                          <button class="assist-center-action" type="button" data-center-action="transform">
+                            <strong>改写</strong>
+                            <span>按当前风格校准文本</span>
+                          </button>
+                          <button class="assist-center-action" type="button" data-center-action="versions">
+                            <strong>版本</strong>
+                            <span>保存当前版本快照</span>
+                          </button>
+                          <button id="deleteArticleButton" class="assist-center-action danger-action" type="button" data-center-action="delete">
+                            <strong>删除</strong>
+                            <span>先确认，再移除当前文稿</span>
+                          </button>
+                        </div>
+                      </section>
+
+                      <section class="assist-panel assist-hidden-config glass-surface" data-panel="compose">
+                        <textarea
+                          id="inspirationInput"
+                          class="soft-input large-input"
+                          placeholder="写下一个灵感、场景、情绪或你想切入的观察。"
+                        ></textarea>
+                        <div class="field-inline">
+                          <input id="focusInput" class="soft-input" type="text" placeholder="写给谁 / 围绕什么语境" />
+                          <select id="lengthSelect" class="soft-input soft-select">
+                            <option value="short">短稿</option>
+                            <option value="medium" selected>中稿</option>
+                            <option value="long">长稿</option>
+                          </select>
+                        </div>
+                        <textarea
+                          id="notesInput"
+                          class="soft-input"
+                          placeholder="补充你要的结构、角度，或想避免的表达。"
+                        ></textarea>
+                        <div class="panel-foot">
+                          <span id="generatorModeBadge" class="meta-pill subtle">本地</span>
+                          <button id="generateDraftButton" class="primary-button" type="button">生成初稿</button>
+                        </div>
+                      </section>
+
+                      <section class="assist-panel assist-hidden-config glass-surface" data-panel="style">
+                        <div class="quick-actions">
+                          <button class="quick-style-action" type="button" data-action="closer">更像我</button>
+                          <button class="quick-style-action" type="button" data-action="restrained">减少说教</button>
+                          <button class="quick-style-action" type="button" data-action="detail">细节更具体</button>
+                          <button class="quick-style-action" type="button" data-action="open-ended">结尾留白</button>
+                        </div>
+
+                        <div class="style-summary soft-surface">
+                          <div class="section-heading">
+                            <span>当前风格组合</span>
+                          </div>
+                          <p id="styleDescription" class="section-copy tight-copy">生成、改写、校准和审核共用这套规则。</p>
+                          <div id="presetList" class="preset-list"></div>
+                        </div>
+
+                        <div class="style-summary soft-surface">
+                          <p class="field-label">深度风格控制</p>
+                          <div id="styleDimensionList" class="dimension-list"></div>
+                        </div>
+                      </section>
+
+                      <section class="assist-panel assist-hidden-config glass-surface" data-panel="document">
+                        <div class="document-grid">
+                          <div class="soft-surface semantic-block">
+                            <p class="field-label">摘要</p>
+                            <p id="articleSummary" class="semantic-copy">保存后将自动生成摘要。</p>
+                          </div>
+                          <div class="soft-surface semantic-block">
+                            <p class="field-label">写作气氛</p>
+                            <input id="articleMood" class="soft-input" type="text" maxlength="40" value="安静写作" />
+                          </div>
+                          <div class="soft-surface semantic-block">
+                            <p class="field-label">状态</p>
+                            <select id="articleStatus" class="soft-input soft-select">
+                              <option value="draft">草稿</option>
+                              <option value="in-review">审核中</option>
+                              <option value="ready">完成</option>
+                            </select>
+                          </div>
+                          <div class="soft-surface semantic-block">
+                            <p class="field-label">灵感来源</p>
+                            <p id="sourceIdea" class="semantic-copy">生成草稿后，这里会显示原始灵感。</p>
+                          </div>
+                        </div>
+                      </section>
+
+                      <section class="assist-panel assist-hidden-config glass-surface" data-panel="transform">
+                        <div class="transform-action-row">
+                          <button id="writingRunReviewButton" class="ghost-button" type="button">生成审核</button>
+                          <button id="writingRewriteButton" class="ghost-button" type="button">按当前风格改写</button>
+                          <button id="writingCalibrateButton" class="primary-button" type="button">按当前风格校准</button>
+                        </div>
+                        <div class="soft-surface transform-summary-card">
+                          <p id="writingReviewSummary" class="section-copy tight-copy">运行审核后，这里会显示当前文稿的风格判断。</p>
+                        </div>
+                        <div id="writingSuggestionList" class="suggestion-list"></div>
+                        <div id="writingPlatformScoreList" class="platform-score-list"></div>
+                      </section>
+
+                      <section class="assist-panel assist-hidden-config glass-surface" data-panel="versions">
+                        <div class="transform-action-row">
+                          <button id="saveArticleButton" class="ghost-button" type="button">保存当前版本</button>
+                        </div>
+                        <div class="versions-head">
+                          <span>版本时间线</span>
+                          <span id="writingVersionCountLabel">0</span>
+                        </div>
+                        <div class="version-compare-card soft-surface">
+                          <p class="field-label">当前比较</p>
+                          <strong id="writingCompareVersionLabel">尚未选择对照版本</strong>
+                          <p id="writingCompareVersionExcerpt" class="section-copy tight-copy">选择一个版本后，这里会显示它与当前稿的语义对照。</p>
+                        </div>
+                        <div id="writingVersionList" class="version-list"></div>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section id="readingSpace" class="space-panel">
+          <div class="space-shell reading-shell">
+            <header class="space-head">
+              <div>
+                <p class="eyebrow">Reading Space</p>
+                <h2 class="space-title">阅读</h2>
+                <p class="space-copy">控制层退后，正文上浮。这里不是只读编辑器，而是成稿阅读环境。</p>
+              </div>
+            </header>
+
+            <div class="reading-stage">
+              <article class="reading-sheet glass-surface">
+                <div class="reading-topline">
+                  <span id="readingMeta" class="tiny-meta">手写 · 安静写作</span>
+                  <span id="readingStatus" class="tiny-meta">草稿</span>
+                </div>
+                <h3 id="readerTitle" class="reader-title">当前文章</h3>
+                <p id="readingSummary" class="reader-summary">在阅读空间里，只保留文章内容和必要的上下文。</p>
+                <div id="readerView" class="reader-view"></div>
+              </article>
+
+              <button id="readingSettingsButton" class="reading-settings-trigger glass-surface" type="button" aria-label="阅读设置">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 3.4v2.2" />
+                  <path d="M10 14.4v2.2" />
+                  <path d="m5.4 5.4 1.55 1.55" />
+                  <path d="m13.05 13.05 1.55 1.55" />
+                  <path d="M3.4 10h2.2" />
+                  <path d="M14.4 10h2.2" />
+                  <path d="m5.4 14.6 1.55-1.55" />
+                  <path d="m13.05 6.95 1.55-1.55" />
+                  <circle cx="10" cy="10" r="2.6" />
+                </svg>
+                <span class="sr-only">阅读设置</span>
+              </button>
+
+              <section id="readingSettingsPanel" class="reading-settings-panel glass-surface">
+                <div class="settings-head">
+                  <div>
+                    <p class="eyebrow">Reader Settings</p>
+                    <h3 class="section-title">阅读环境</h3>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="field-label">字体</p>
+                  <div class="chip-row">
+                    <button class="setting-chip is-active" type="button" data-reading-font="serif">Iowan</button>
+                    <button class="setting-chip" type="button" data-reading-font="song">宋体</button>
+                    <button class="setting-chip" type="button" data-reading-font="sans">Sans</button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="field-label">字号</p>
+                  <div class="chip-row">
+                    <button class="setting-chip" type="button" data-reading-size="sm">小</button>
+                    <button class="setting-chip is-active" type="button" data-reading-size="md">中</button>
+                    <button class="setting-chip" type="button" data-reading-size="lg">大</button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="field-label">字重</p>
+                  <div class="chip-row">
+                    <button class="setting-chip is-active" type="button" data-reading-weight="regular">常规</button>
+                    <button class="setting-chip" type="button" data-reading-weight="medium">偏厚</button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="field-label">对齐</p>
+                  <div class="chip-row">
+                    <button class="setting-chip is-active" type="button" data-reading-align="left">默认</button>
+                    <button class="setting-chip" type="button" data-reading-align="justify">两端</button>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="field-label">纸张感</p>
+                  <div class="chip-row">
+                    <button class="setting-chip is-active" type="button" data-reading-tone="paper">米白</button>
+                    <button class="setting-chip" type="button" data-reading-tone="mist">雾白</button>
+                    <button class="setting-chip" type="button" data-reading-tone="cool">冷灰</button>
+                  </div>
+                </div>
+
+                <button id="voiceButton" class="ghost-button full-width-button" type="button">语音入口</button>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="editingSpace" class="space-panel">
+          <div class="space-shell editing-shell">
+            <header class="space-head">
+              <div>
+                <p class="eyebrow">Post-Editing Space</p>
+                <h2 class="space-title">后期编辑</h2>
+                <p class="space-copy">原文保留在中央，建议、适配和版本围绕它展开，而不是把它替掉。</p>
+              </div>
+              <div class="action-cluster">
+                <button id="runReviewButton" class="ghost-button" type="button">生成审核</button>
+                <button id="rewriteByStyleButton" class="ghost-button" type="button">按当前风格改写</button>
+                <button id="calibrateByStyleButton" class="primary-button quiet-primary" type="button">按当前风格校准</button>
+              </div>
+            </header>
+
+            <div class="editing-stage">
+              <article class="editing-source glass-surface">
+                <div class="editing-source-head">
+                  <div>
+                    <p class="eyebrow">Source</p>
+                    <h3 id="editingSourceTitle" class="section-title">当前文章</h3>
+                  </div>
+                  <div class="source-meta">
+                    <span id="editingStyleSummary" class="tiny-meta">当前风格</span>
+                    <span id="editingStatusSummary" class="tiny-meta">draft · version 0</span>
+                  </div>
+                </div>
+                <div id="editingSourceView" class="editing-source-view"></div>
+              </article>
+
+              <aside class="editing-assist">
+                <div class="editing-layer-switch soft-surface">
+                  <button class="editing-layer-button is-active" type="button" data-layer="review">审核</button>
+                  <button class="editing-layer-button" type="button" data-layer="platforms">适配</button>
+                  <button class="editing-layer-button" type="button" data-layer="versions">版本</button>
+                </div>
+
+                <section class="editing-layer glass-surface is-active" data-layer="review">
+                  <div class="score-row">
+                    <div class="score-chip">
+                      <span>风格贴合</span>
+                      <strong id="styleFitScore">0</strong>
+                    </div>
+                    <div class="score-chip">
+                      <span>阅读完成度</span>
+                      <strong id="readabilityScore">0</strong>
+                    </div>
+                    <div class="score-chip">
+                      <span>说教风险</span>
+                      <strong id="preachingRisk">0</strong>
+                    </div>
+                  </div>
+                  <p id="reviewSummary" class="section-copy">运行审核后，这里会显示当前文稿的风格判断。</p>
+                  <div id="suggestionList" class="suggestion-list"></div>
+                </section>
+
+                <section class="editing-layer glass-surface" data-layer="platforms">
+                  <p class="section-copy tight-copy">平台建议比评分更重要，所以这里用轻分段结果呈现，不做大色块评分卡。</p>
+                  <div id="platformScoreList" class="platform-score-list"></div>
+                </section>
+
+                <section class="editing-layer glass-surface" data-layer="versions">
+                  <div class="versions-head">
+                    <span>版本时间线</span>
+                    <span id="versionCountLabel">0</span>
+                  </div>
+                  <div id="versionCompareCard" class="version-compare-card soft-surface">
+                    <p class="field-label">当前比较</p>
+                    <strong id="compareVersionLabel">尚未选择对照版本</strong>
+                    <p id="compareVersionExcerpt" class="section-copy tight-copy">选择一个版本后，这里会显示它与当前稿的语义对照。</p>
+                  </div>
+                  <div id="versionList" class="version-list"></div>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="searchOverlay" class="search-overlay">
+      <div class="search-backdrop"></div>
+      <section class="search-shell glass-surface">
+        <div class="search-head">
+          <div>
+            <p class="eyebrow">Search</p>
+            <h3 class="section-title">搜索文稿</h3>
+          </div>
+          <button id="closeSearchButton" class="ghost-button" type="button">关闭</button>
+        </div>
+
+        <label class="soft-search" for="searchInput">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="标题、摘要或来源" />
+        </label>
+
+        <div class="search-layout">
+          <div id="searchResultList" class="search-result-list"></div>
+          <article class="search-preview soft-surface">
+            <p class="field-label">预览</p>
+            <h4 id="searchPreviewTitle" class="section-title">未选中文稿</h4>
+            <p id="searchPreviewSummary" class="section-copy">搜索结果会在这里显示摘要和轻量上下文。</p>
+            <p id="searchPreviewMeta" class="tiny-meta">标题优先，辅助信息保持轻量。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <template id="articleListItemTemplate">
+      <button class="article-entry-card" type="button">
+        <div class="article-entry-head">
+          <strong class="article-entry-title"></strong>
+          <span class="article-entry-badge"></span>
+        </div>
+        <p class="article-entry-summary"></p>
+        <div class="article-entry-meta">
+          <span class="article-entry-date"></span>
+          <span class="article-entry-reading"></span>
+        </div>
+      </button>
+    </template>
+
+    <template id="searchResultTemplate">
+      <button class="search-result-card" type="button">
+        <strong class="search-result-title"></strong>
+        <p class="search-result-summary"></p>
+        <div class="search-result-meta">
+          <span class="search-result-date"></span>
+          <span class="search-result-status"></span>
+        </div>
+      </button>
+    </template>
+
+    <template id="versionItemTemplate">
+      <article class="version-card">
+        <div class="version-card-head">
+          <div>
+            <strong class="version-title"></strong>
+            <p class="version-meta"></p>
+          </div>
+          <div class="version-actions">
+            <button class="ghost-button version-compare-button" type="button">对照</button>
+            <button class="ghost-button version-restore-button" type="button">恢复</button>
+          </div>
+        </div>
+        <p class="version-summary"></p>
+      </article>
+    </template>
+
+    <template id="presetItemTemplate">
+      <button class="ghost-button preset-button" type="button"></button>
+    </template>
+
+    <template id="dimensionItemTemplate">
+      <section class="dimension-card soft-surface">
+        <div class="dimension-header">
+          <strong class="dimension-title"></strong>
+          <span class="dimension-current"></span>
+        </div>
+        <div class="dimension-options"></div>
+      </section>
+    </template>
+
+    <template id="suggestionItemTemplate">
+      <article class="suggestion-card soft-surface">
+        <strong class="suggestion-title"></strong>
+        <p class="suggestion-detail"></p>
+      </article>
+    </template>
+
+    <template id="platformItemTemplate">
+      <article class="platform-card soft-surface">
+        <div class="platform-card-head">
+          <strong class="platform-name"></strong>
+          <span class="platform-score"></span>
+        </div>
+        <p class="platform-verdict"></p>
+        <p class="platform-note"></p>
+      </article>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
